@@ -1,0 +1,21 @@
+---
+import ProjectCatalog from "../../../components/ProjectCatalog.astro";
+import SiteLayout from "../../../layouts/SiteLayout.astro";
+import { saarelai, workshops } from "../../../data/saarelai";
+---
+
+<SiteLayout
+  page="projects"
+  preview={saarelai.image}
+  title={saarelai.name}
+  description={saarelai.tagline}
+>
+  <ProjectCatalog
+    title={saarelai.name}
+    description={saarelai.tagline}
+    backHref="/projects/"
+    sections={workshops}
+    unit="component"
+    actionLabel="View on GitHub"
+  />
+</SiteLayout>

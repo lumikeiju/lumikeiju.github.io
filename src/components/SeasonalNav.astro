@@ -1,0 +1,625 @@
+---
+import SeasonButton from "./SeasonButton.astro";
+import ExternalLinkIndicator from "./ExternalLinkIndicator.astro";
+import { githubHref, navigation, openStreetMapHref } from "../data/site";
+import { safeLinkAttrs } from "../lib/links";
+import { withBasePath } from "../lib/urls";
+
+export type CurrentPage =
+  (typeof navigation)[number]["page"] | "project-detail" | "404";
+
+type Props = {
+  current: CurrentPage;
+};
+
+const { current } = Astro.props;
+const activeSection = current === "project-detail" ? "projects" : current;
+---
+
+<nav class="seasonal-nav" aria-label="Primary navigation">
+  <div class="seasonal-nav__links">
+    {navigation.map(({ page, path, label }) => (
+      <a
+        class:list={{ "is-current": activeSection === page }}
+        href={withBasePath(path)}
+        aria-current={
+          Astro.url.pathname === withBasePath(path)
+            ? "page"
+            : activeSection === page
+              ? "true"
+              : undefined
+        }
+      >
+        {label}
+      </a>
+    ))}
+  </div>
+
+  <div
+    class="appearance-controls"
+    role="group"
+    aria-label="Appearance settings"
+  >
+    <button
+      type="button"
+      class="appearance-controls__toggle"
+      data-background-time-toggle
+      aria-pressed="false"
+      aria-label="Day background"
+    >
+      <svg
+        class="appearance-controls__icon appearance-controls__icon--sun"
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <circle cx="12" cy="12" r="4"></circle>
+        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l-1.41 1.41M17.66 6.34l1.41-1.41"></path>
+      </svg>
+      <svg
+        class="appearance-controls__icon appearance-controls__icon--moon"
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"></path>
+      </svg>
+    </button>
+
+    <div
+      class="appearance-controls__seasons"
+      role="radiogroup"
+      aria-label="Background season"
+    >
+      <SeasonButton season="spring">
+        <path d="M14 9.536V7a4 4 0 0 1 4-4h1.5a.5.5 0 0 1 .5.5V5a4 4 0 0 1-4 4 4 4 0 0 0-4 4c0 2 1 3 1 5a5 5 0 0 1-1 3"></path>
+        <path d="M4 9a5 5 0 0 1 8 4 5 5 0 0 1-8-4"></path>
+        <path d="M5 21h14"></path>
+      </SeasonButton>
+      <SeasonButton season="summer">
+        <circle cx="12" cy="12" r="4"></circle>
+        <path d="M12 2v2"></path>
+        <path d="M12 20v2"></path>
+        <path d="m4.93 4.93 1.41 1.41"></path>
+        <path d="m17.66 17.66 1.41 1.41"></path>
+        <path d="M2 12h2"></path>
+        <path d="M20 12h2"></path>
+        <path d="m6.34 17.66-1.41 1.41"></path>
+        <path d="m19.07 4.93-1.41 1.41"></path>
+      </SeasonButton>
+      <SeasonButton season="autumn">
+        <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.7 8-10 10Z"></path>
+        <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path>
+      </SeasonButton>
+      <SeasonButton season="winter">
+        <path d="m10 20-1.25-2.5L6 18"></path>
+        <path d="M10 4 8.75 6.5 6 6"></path>
+        <path d="m14 20 1.25-2.5L18 18"></path>
+        <path d="m14 4 1.25 2.5L18 6"></path>
+        <path d="m17 21-3-6h-4"></path>
+        <path d="m17 3-3 6 1.5 3"></path>
+        <path d="M2 12h6.5L10 9"></path>
+        <path d="m20 10-1.5 2 1.5 2"></path>
+        <path d="M22 12h-6.5L14 15"></path>
+        <path d="m4 10 1.5 2L4 14"></path>
+        <path d="m7 21 3-6-1.5-3"></path>
+        <path d="m7 3 3 6h4"></path>
+      </SeasonButton>
+    </div>
+  </div>
+
+  <div class="seasonal-nav__actions">
+    <div
+      class="connect"
+      role="group"
+      aria-label="Connect on GitHub or OpenStreetMap"
+    >
+      <span aria-hidden="true">&hearts;</span>
+      <a {...safeLinkAttrs(githubHref)}>
+        GitHub
+        <ExternalLinkIndicator href={githubHref} showIcon={false} />
+      </a>
+      <span aria-hidden="true">&bull;</span>
+      <a {...safeLinkAttrs(openStreetMapHref)}>
+        OpenStreetMap
+        <ExternalLinkIndicator href={openStreetMapHref} showIcon={false} />
+      </a>
+      <span aria-hidden="true">&hearts;</span>
+    </div>
+  </div>
+</nav>
+
+<style>
+  /* Keep selector weights unchanged and include markup rendered by SeasonButton. */
+  :global(.seasonal-nav) {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    min-height: 4.6rem;
+    align-items: center;
+    gap: var(--space-8);
+  }
+
+  :global(.seasonal-nav__links),
+  :global(.seasonal-nav__actions) {
+    display: flex;
+    align-items: center;
+  }
+
+  :global(.seasonal-nav__links) {
+    gap: clamp(1.2rem, 3.1vw, 3.1rem);
+  }
+
+  :global(.seasonal-nav__actions) {
+    justify-self: end;
+    gap: var(--space-5);
+    padding-top: var(--space-5);
+  }
+
+  :global(.seasonal-nav a) {
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    font-size: var(--text-title);
+    text-decoration: none;
+  }
+
+  :global(.seasonal-nav__links a) {
+    position: relative;
+    display: grid;
+    min-height: 3.1rem;
+    place-items: center;
+  }
+
+  :global(.seasonal-nav__links a::after) {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 1px;
+    content: "";
+    transform: scaleX(0);
+    background: var(--color-accent);
+    transition: transform var(--motion-interactive);
+  }
+
+  :global(.seasonal-nav__links a:hover::after),
+  :global(.seasonal-nav__links .is-current::after) {
+    transform: scaleX(1);
+  }
+
+  :global(:where(.seasonal-nav) .appearance-controls) {
+    display: inline-flex;
+    flex-wrap: wrap;
+    max-width: 100%;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-1);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-pill);
+    background: color-mix(in srgb, var(--color-canvas) 72%, transparent);
+    box-shadow: 0 0.25rem 1rem rgb(0 0 0 / 14%);
+  }
+
+  :global(:where(.seasonal-nav) .appearance-controls__button),
+  :global(:where(.seasonal-nav) .appearance-controls__toggle) {
+    color: var(--color-text);
+    background: transparent;
+    cursor: pointer;
+  }
+
+  :global(:where(.seasonal-nav) .appearance-controls__button) {
+    display: grid;
+    width: 2.25rem;
+    height: 2.25rem;
+    place-items: center;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 50%;
+  }
+
+  :global(:where(.seasonal-nav) .appearance-controls__toggle) {
+    position: relative;
+    display: grid;
+    width: 3.75rem;
+    height: 2.25rem;
+    place-items: center;
+    padding: 0;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-pill);
+  }
+
+  :global(:where(.seasonal-nav) .appearance-controls__toggle::before) {
+    position: absolute;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 50%;
+    content: "";
+    transform: translateX(-0.7rem);
+    background: var(--color-accent);
+    transition: transform var(--motion-interactive);
+  }
+
+  :global(
+    :where(.seasonal-nav)
+      .appearance-controls__toggle[aria-pressed="true"]::before
+  ) {
+    transform: translateX(0.7rem);
+  }
+
+  :global(:where(.seasonal-nav) .appearance-controls__icon) {
+    position: absolute;
+    z-index: 1;
+    width: 1.05rem;
+    height: 1.05rem;
+    color: var(--color-canvas);
+    transform: translateX(-0.7rem);
+    transition:
+      opacity var(--motion-interactive),
+      transform var(--motion-interactive);
+  }
+
+  :global(
+    :where(.seasonal-nav)
+      .appearance-controls__toggle[aria-pressed="true"]
+      .appearance-controls__icon
+  ) {
+    transform: translateX(0.7rem);
+  }
+
+  :global(:where(.seasonal-nav) .appearance-controls__icon--sun) {
+    opacity: 0;
+  }
+
+  :global(
+    :where(.seasonal-nav)
+      .appearance-controls__toggle[aria-pressed="true"]
+      .appearance-controls__icon--sun
+  ),
+  :global(
+    :where(.seasonal-nav)
+      .appearance-controls__toggle:not([aria-pressed="true"])
+      .appearance-controls__icon--moon
+  ) {
+    opacity: 1;
+  }
+
+  :global(
+    :where(.seasonal-nav)
+      .appearance-controls__toggle[aria-pressed="true"]
+      .appearance-controls__icon--moon
+  ),
+  :global(
+    :where(.seasonal-nav)
+      .appearance-controls__toggle:not([aria-pressed="true"])
+      .appearance-controls__icon--sun
+  ) {
+    opacity: 0;
+  }
+
+  :global(:where(.seasonal-nav) .appearance-controls__seasons) {
+    display: inline-flex;
+    flex-wrap: wrap;
+    max-width: 100%;
+    align-items: center;
+    gap: 0.1rem;
+  }
+
+  :global(:where(.seasonal-nav) .appearance-controls__button svg) {
+    width: 1.2rem;
+    height: 1.2rem;
+  }
+
+  :global(:where(.seasonal-nav) .appearance-controls__button:hover) {
+    border-color: var(--color-accent);
+    background: color-mix(in srgb, var(--color-accent) 18%, transparent);
+  }
+
+  :global(
+    :where(.seasonal-nav) .appearance-controls__button[aria-checked="true"]
+  ) {
+    border-color: var(--color-accent);
+    color: var(--color-canvas);
+    background: var(--color-accent);
+  }
+
+  :global(:where(.seasonal-nav) .appearance-controls__toggle:hover) {
+    border-color: var(--color-accent);
+  }
+
+  :global(:where(.seasonal-nav) .appearance-controls__button:focus-visible),
+  :global(:where(.seasonal-nav) .appearance-controls__toggle:focus-visible) {
+    outline: var(--focus-width-strong) solid var(--color-text);
+    outline-offset: var(--focus-offset);
+  }
+
+  :global(:where(.seasonal-nav) .connect) {
+    position: relative;
+    display: inline-flex;
+    width: max-content;
+    min-height: 0;
+    align-items: center;
+    justify-content: center;
+    padding: 0.55rem var(--space-7);
+    border: 1px solid var(--color-accent-border);
+    clip-path: polygon(
+      0.9rem 0,
+      calc(100% - 0.9rem) 0,
+      100% 0.9rem,
+      100% calc(100% - 0.9rem),
+      calc(100% - 0.9rem) 100%,
+      0.9rem 100%,
+      0 calc(100% - 0.9rem),
+      0 0.9rem
+    );
+    color: var(--color-on-accent) !important;
+    background: var(--color-accent);
+    font-family: var(--font-sans);
+    font-size: 1.75rem;
+    transition:
+      transform var(--motion-action),
+      filter var(--motion-action);
+  }
+
+  :global(:where(.seasonal-nav) .connect a) {
+    position: relative;
+    z-index: 1;
+    color: inherit;
+    font: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.15em;
+  }
+
+  :global(:where(.seasonal-nav) .connect::before) {
+    position: absolute;
+    inset: 0.55rem;
+    border: 1px dashed var(--color-accent-stitch);
+    clip-path: polygon(
+      0.5rem 0,
+      calc(100% - 0.5rem) 0,
+      100% 0.5rem,
+      100% calc(100% - 0.5rem),
+      calc(100% - 0.5rem) 100%,
+      0.5rem 100%,
+      0 calc(100% - 0.5rem),
+      0 0.5rem
+    );
+    content: "";
+    pointer-events: none;
+  }
+
+  :global(:where(.seasonal-nav) .connect:hover) {
+    filter: brightness(1.08);
+    transform: translateY(-2px);
+  }
+
+  :global(:where(.seasonal-nav) .connect > span) {
+    position: relative;
+    font-family: var(--font-sans);
+    font-size: 2.15rem;
+    line-height: 1;
+  }
+
+  :global(:where(.seasonal-nav) .connect > span:first-child) {
+    margin-right: 0.55rem;
+  }
+
+  :global(:where(.seasonal-nav) .connect > span:last-child) {
+    margin-left: 0.55rem;
+  }
+
+  :global(:where(.seasonal-nav) .connect > span:nth-of-type(2)) {
+    margin: 0 0.55rem;
+    font-size: var(--text-subheading);
+  }
+
+  @media (max-width: 1280px) {
+    :global(.seasonal-nav__actions) {
+      display: none;
+    }
+  }
+
+  @media (max-width: 760px) {
+    :global(.seasonal-nav) {
+      min-height: 4rem;
+      gap: var(--space-4);
+    }
+
+    :global(.seasonal-nav__links) {
+      flex: 1 0 auto;
+      max-width: 100%;
+      justify-content: space-between;
+      gap: var(--space-2);
+    }
+
+    :global(.seasonal-nav a) {
+      font-size: 0.72rem;
+    }
+  }
+
+  @media (max-width: 480px) {
+    :global(.seasonal-nav) {
+      gap: var(--space-1);
+    }
+
+    :global(.seasonal-nav__links) {
+      gap: 0.2rem;
+    }
+
+    :global(.seasonal-nav a) {
+      font-size: 0.66rem;
+    }
+
+    :global(:where(.seasonal-nav) .appearance-controls) {
+      gap: 0.15rem;
+    }
+
+    :global(:where(.seasonal-nav) .appearance-controls__button) {
+      width: 1.75rem;
+      height: 1.9rem;
+    }
+
+    :global(:where(.seasonal-nav) .appearance-controls__toggle) {
+      width: 3rem;
+      height: 1.9rem;
+    }
+
+    :global(:where(.seasonal-nav) .appearance-controls__toggle::before) {
+      width: 1.4rem;
+      height: 1.4rem;
+      transform: translateX(-0.55rem);
+    }
+
+    :global(
+      :where(.seasonal-nav)
+        .appearance-controls__toggle[aria-pressed="true"]::before
+    ) {
+      transform: translateX(0.55rem);
+    }
+
+    :global(:where(.seasonal-nav) .appearance-controls__icon) {
+      transform: translateX(-0.55rem);
+    }
+
+    :global(
+      :where(.seasonal-nav)
+        .appearance-controls__toggle[aria-pressed="true"]
+        .appearance-controls__icon
+    ) {
+      transform: translateX(0.55rem);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :global(:where(.seasonal-nav) .connect:hover) {
+      transform: none;
+    }
+
+    :global(.seasonal-nav__links a::after),
+    :global(:where(.seasonal-nav) .appearance-controls__toggle::before),
+    :global(:where(.seasonal-nav) .appearance-controls__icon),
+    :global(:where(.seasonal-nav) .connect) {
+      transition: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    :global(.seasonal-nav__links a::after) {
+      forced-color-adjust: none;
+      background: LinkText;
+    }
+
+    :global(:where(.seasonal-nav) .appearance-controls__toggle::before) {
+      forced-color-adjust: none;
+      background: ButtonText;
+    }
+
+    :global(:where(.seasonal-nav) .appearance-controls__icon) {
+      forced-color-adjust: none;
+      color: ButtonFace;
+    }
+
+    :global(:where(.seasonal-nav) .connect) {
+      color: CanvasText !important;
+      background: Canvas;
+      border-color: CanvasText;
+      forced-color-adjust: auto;
+    }
+
+    :global(
+      :where(.seasonal-nav) .appearance-controls__toggle[aria-pressed="true"]
+    ) {
+      border-style: double;
+      border-width: 3px;
+    }
+
+    :global(
+      :where(.seasonal-nav) .appearance-controls__button[aria-checked="true"]
+    ) {
+      border: 3px double ButtonText;
+      color: ButtonText;
+      background: ButtonFace;
+    }
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    const { dataset } = document.documentElement;
+    const timeToggles = document.querySelectorAll(
+      "[data-background-time-toggle]"
+    );
+    const seasonButtons = Array.from(
+      document.querySelectorAll(".appearance-controls__seasons [data-season]")
+    );
+
+    function syncControls() {
+      timeToggles.forEach((button) => {
+        button.setAttribute(
+          "aria-pressed",
+          String(dataset.backgroundTime === "day")
+        );
+      });
+
+      seasonButtons.forEach((button) => {
+        const isCurrent = dataset.season
+          ? button.dataset.season === dataset.season
+          : button.getAttribute("aria-checked") === "true";
+        button.setAttribute("aria-checked", String(isCurrent));
+        button.tabIndex = isCurrent ? 0 : -1;
+      });
+    }
+
+    function setPreference(name, value) {
+      dataset[name] = value;
+      try {
+        localStorage.setItem(dataset[`${name}Key`], value);
+      } catch {
+        // Keep the selection for this page even if storage is unavailable.
+      }
+      syncControls();
+    }
+
+    syncControls();
+
+    timeToggles.forEach((button) => {
+      button.addEventListener("click", () => {
+        const next = dataset.backgroundTime === "day" ? "night" : "day";
+        setPreference("backgroundTime", next);
+      });
+    });
+
+    seasonButtons.forEach((button, index) => {
+      button.addEventListener("click", () => {
+        setPreference("season", button.dataset.season);
+        button.focus();
+      });
+
+      button.addEventListener("keydown", (event) => {
+        if (
+          !["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(
+            event.key
+          )
+        ) {
+          return;
+        }
+        event.preventDefault();
+        const direction =
+          event.key === "ArrowLeft" || event.key === "ArrowUp" ? -1 : 1;
+        const nextIndex =
+          (index + direction + seasonButtons.length) % seasonButtons.length;
+        const nextButton = seasonButtons[nextIndex];
+        setPreference("season", nextButton.dataset.season);
+        nextButton.focus();
+      });
+    });
+  })();
+</script>

@@ -1,0 +1,51 @@
+---
+import type { ImageDescriptor } from "../data/project";
+import { artworkVariant, artworkWidths } from "../lib/artwork";
+import { withBasePath } from "../lib/urls";
+
+type Props = {
+  image: ImageDescriptor;
+  sizes: string;
+  detail?: boolean;
+  class?: string;
+  decorative?: boolean;
+  eager?: boolean;
+  position?: string;
+};
+
+const {
+  image,
+  sizes,
+  detail,
+  class: imageClass,
+  decorative,
+  eager,
+  position
+} = Astro.props;
+const srcset = artworkWidths(image, detail)
+  .map(
+    (width) =>
+      `${withBasePath(`/optimized/${artworkVariant(image, width)}.avif`)} ${width}w`
+  )
+  .join(", ");
+---
+
+<picture>
+  {srcset && <source type="image/avif" srcset={srcset} sizes={sizes} />}
+  <img
+    class={imageClass}
+    src={withBasePath(image.src)}
+    alt={decorative ? "" : image.alt}
+    width={image.width}
+    height={image.height}
+    loading={eager ? "eager" : "lazy"}
+    decoding="async"
+    style={position ? `object-position: ${position}` : undefined}
+  />
+</picture>
+
+<style>
+  picture {
+    display: contents;
+  }
+</style>

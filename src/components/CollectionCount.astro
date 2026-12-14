@@ -1,0 +1,7 @@
+---
+type Props = { count: number; unit: "link" | "project" | "component" };
+const { count, unit } = Astro.props;
+---
+
+{String(count).padStart(2, "0")}
+<span class="sr-only">{` ${unit}${count === 1 ? "" : "s"}`}</span>

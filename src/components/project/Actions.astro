@@ -1,0 +1,19 @@
+---
+import { projectActions, type ProjectLink } from "../../data/project";
+import { safeLinkAttrs } from "../../lib/links";
+import ExternalLinkIndicator from "../ExternalLinkIndicator.astro";
+
+type Props = { links: ProjectLink[] };
+const { links } = Astro.props;
+const actions = projectActions(links);
+---
+
+{actions.map((link, index) => (
+  <a
+    class={index === 0 ? "btn btn--primary" : "btn btn--ghost"}
+    {...safeLinkAttrs(link.href)}
+  >
+    {link.label}
+    <ExternalLinkIndicator href={link.href} />
+  </a>
+))}

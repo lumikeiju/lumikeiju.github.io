@@ -1,16 +1,465 @@
 ---
-import SiteHero from "../components/SiteHero.astro";
-import ProjectGrid from "../components/ProjectGrid.astro";
+import ProjectCard from "../components/ProjectCard.astro";
 import SiteLayout from "../layouts/SiteLayout.astro";
-import { registry } from "../data/registry";
-import { siteName } from "../data/site";
+import { featuredProjects } from "../data/registry";
+import { footerMotto } from "../data/site";
 
-const tagline = "Personal home page for Lumikeiju's projects.";
+const headline = "Mapping the little things";
+const description =
+  "I make open-source tools and maps for the details that matter, from places of belonging to the pathways that connect them, and all of the information along the way.";
+const projectsHref = `${import.meta.env.BASE_URL}projects/`;
 ---
 
-<SiteLayout title={siteName} description={tagline}>
-  <main id="main-content" class="page-shell">
-    <SiteHero tagline={tagline} />
-    <ProjectGrid entries={registry} />
+<SiteLayout page="home" title={headline} description={description}>
+  <main id="main-content" tabindex="-1">
+    <section class="landing-hero" aria-labelledby="landing-title">
+      <p class="landing-hero__eyebrow">Open Source &amp; OpenStreetMap</p>
+      <h1 id="landing-title">{headline}.</h1>
+      <p class="landing-hero__copy">{description}</p>
+      <a class="hero-button" href={projectsHref}>
+        Explore projects <span aria-hidden="true">⟶</span>
+      </a>
+    </section>
+
+    <div class="landing__lower">
+      <section class="featured" id="projects" aria-labelledby="projects-title">
+        <header class="featured__header">
+          <h2 id="projects-title">Featured projects</h2>
+          <a href={projectsHref}>
+            View all projects <span aria-hidden="true">→</span>
+          </a>
+        </header>
+        <ul class="featured__grid" role="list">
+          {featuredProjects.map((entry) => (
+            <ProjectCard entry={entry} variant="featured" />
+          ))}
+        </ul>
+      </section>
+
+      <aside class="principles" id="about" aria-labelledby="principles-title">
+        <h2 id="principles-title">
+          What guides me <span aria-hidden="true">🌿</span>
+        </h2>
+        <ul role="list">
+          <li>
+            <span
+              class="principles__icon principles__icon--leaf"
+              aria-hidden="true"
+            >
+              ♧
+            </span>
+            <div>
+              <h3>Open Source</h3>
+              <p>
+                Make it possible for others to inspect, adapt, and improve the
+                work.
+              </p>
+            </div>
+          </li>
+          <li>
+            <span
+              class="principles__icon principles__icon--heart"
+              aria-hidden="true"
+            >
+              ♥
+            </span>
+            <div>
+              <h3>Accessibility</h3>
+              <p>
+                Design for all of our differences and what makes us each unique.
+              </p>
+            </div>
+          </li>
+          <li>
+            <span
+              class="principles__icon principles__icon--people"
+              aria-hidden="true"
+            >
+              ♟
+            </span>
+            <div>
+              <h3>Community</h3>
+              <p>Build on shared knowledge and support the next generation.</p>
+            </div>
+          </li>
+          <li>
+            <span
+              class="principles__icon principles__icon--star"
+              aria-hidden="true"
+            >
+              ✦
+            </span>
+            <div>
+              <h3>Curiosity</h3>
+              <p>
+                Follow interesting questions and pathways, exploring new
+                technology.
+              </p>
+            </div>
+          </li>
+        </ul>
+      </aside>
+    </div>
+
+    <footer class="landing-footer">
+      <p>
+        {footerMotto} <span aria-hidden="true">🌸</span>
+      </p>
+      <p>
+        <span aria-hidden="true">⌁</span> Thanks, OSM community!{" "}
+        <span aria-hidden="true">⌁</span>
+      </p>
+      <span class="landing-footer__heart" aria-hidden="true">
+        ♡
+      </span>
+    </footer>
   </main>
 </SiteLayout>
+
+<style>
+  .landing-hero {
+    display: flex;
+    width: 27rem;
+    min-height: 28.5rem;
+    flex-direction: column;
+    justify-content: center;
+    padding: var(--space-5) 0 var(--space-2) 0.2rem;
+  }
+
+  .landing-hero__eyebrow {
+    margin: 0 0 var(--space-3);
+    color: var(--color-secondary-on-art);
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    letter-spacing: 0.26em;
+    text-transform: uppercase;
+  }
+
+  .landing-hero h1 {
+    max-width: none;
+    margin: 0;
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    font-size: clamp(4rem, 5vw, 5.1rem);
+    font-weight: 500;
+    letter-spacing: -0.045em;
+    line-height: 0.81;
+    overflow-wrap: anywhere;
+  }
+
+  .landing-hero__copy {
+    max-width: 34ch;
+    margin: var(--space-5) 0 0;
+    color: var(--color-text-muted);
+    font-family: var(--font-sans);
+    font-size: 0.96rem;
+    line-height: 1.4;
+  }
+
+  .hero-button {
+    width: 21.25rem;
+    margin-top: var(--space-5);
+  }
+
+  .landing__lower {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 17.2rem;
+    gap: 1.35rem;
+    align-items: stretch;
+  }
+
+  .featured__header {
+    display: flex;
+    min-height: 2.3rem;
+    flex-wrap: wrap;
+    align-items: start;
+    gap: 3.4rem;
+  }
+
+  .featured__header h2,
+  .principles h2 {
+    margin: 0;
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    font-weight: 500;
+  }
+
+  .featured__header h2 {
+    font-size: var(--text-subheading);
+  }
+
+  .featured__header > a {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    color: var(--color-accent-on-art);
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    text-decoration: none;
+  }
+
+  .featured__grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: 1fr;
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .principles {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding: 0.6rem var(--space-4) var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-panel);
+    background: var(--color-surface);
+    backdrop-filter: blur(8px);
+    box-sizing: border-box;
+  }
+
+  .principles h2 {
+    flex: 0 0 auto;
+    min-height: 2.3rem;
+    font-size: var(--text-body);
+  }
+
+  .principles h2 span {
+    color: var(--color-secondary);
+    font-size: 0.7rem;
+  }
+
+  .principles ul {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    justify-content: space-between;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .principles li {
+    display: grid;
+    flex: 1 1 0;
+    grid-template-columns: 2.35rem 1fr;
+    min-height: 0;
+    align-items: center;
+    border-bottom: 1px dashed rgb(216 202 175 / 22%);
+  }
+
+  .principles li:last-child {
+    border-bottom: 0;
+  }
+
+  .principles__icon {
+    display: grid;
+    width: 1.9rem;
+    height: 1.9rem;
+    place-items: center;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    font-size: var(--text-body);
+  }
+
+  .principles__icon--leaf,
+  .principles__icon--star {
+    color: var(--color-secondary);
+    background: rgb(165 174 108 / 20%);
+  }
+  .principles__icon--heart {
+    color: #f0a080;
+    background: rgb(239 146 111 / 20%);
+  }
+  .principles__icon--people {
+    color: #c6afd7;
+    background: rgb(198 175 215 / 20%);
+  }
+
+  .principles h3,
+  .principles p {
+    margin: 0;
+    font-family: var(--font-sans);
+  }
+
+  .principles h3 {
+    font-size: 0.8rem;
+    font-weight: 500;
+    line-height: 1;
+  }
+
+  .principles p {
+    max-width: 24ch;
+    margin-top: 0.15rem;
+    color: var(--color-text-muted);
+    font-size: 0.75rem;
+    line-height: 1.2;
+  }
+
+  .landing-footer {
+    display: flex;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    gap: 1.3rem;
+    color: var(--color-footer);
+    font-family: var(--font-sans);
+    font-size: 0.76rem;
+    font-style: italic;
+  }
+
+  .landing-footer p {
+    margin: 0;
+  }
+
+  .landing-footer__heart {
+    color: var(--color-accent);
+    font-size: 1.5rem;
+  }
+
+  @media (max-width: 1050px) {
+    .landing__lower {
+      grid-template-columns: 1fr;
+    }
+
+    .principles {
+      margin-top: var(--space-7);
+    }
+  }
+
+  @media (orientation: portrait) and (min-width: 761px) and (max-width: 1080px) {
+    .landing-hero {
+      width: min(100%, 37rem);
+      min-height: 50rem;
+      justify-content: start;
+      padding-top: 8rem;
+    }
+
+    .landing-hero__eyebrow {
+      font-size: 0.85rem;
+    }
+
+    .landing-hero h1 {
+      font-size: clamp(6.5rem, 12vw, 8rem);
+    }
+
+    .landing-hero__copy {
+      max-width: 35ch;
+      font-size: 1.3rem;
+    }
+
+    .hero-button {
+      width: min(21.25rem, 100%);
+      min-height: 4.25rem;
+      padding-inline: var(--space-8);
+      font-size: 1.5rem;
+    }
+
+    .landing__lower {
+      grid-template-columns: 1fr;
+      gap: var(--space-9);
+    }
+
+    .featured__header {
+      min-height: 3.5rem;
+      justify-content: space-between;
+    }
+
+    .featured__header h2 {
+      font-size: var(--text-title);
+    }
+
+    .featured__header > a {
+      font-size: var(--text-body);
+    }
+
+    .featured__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-6);
+    }
+
+    .principles {
+      display: block;
+    }
+
+    .principles h2 {
+      height: auto;
+      margin-bottom: var(--space-5);
+      font-size: var(--text-heading);
+    }
+
+    .principles ul {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0 var(--space-8);
+    }
+
+    .principles li {
+      grid-template-columns: 3.5rem 1fr;
+      min-height: 5rem;
+    }
+
+    .principles__icon {
+      width: 2.75rem;
+      height: 2.75rem;
+      font-size: var(--text-subheading);
+    }
+
+    .principles h3 {
+      font-size: 1.2rem;
+    }
+
+    .principles p {
+      max-width: 32ch;
+      font-size: 0.85rem;
+      line-height: 1.2;
+    }
+
+    .landing-footer {
+      min-height: 5rem;
+      font-size: var(--text-body);
+    }
+  }
+
+  @media (max-width: 760px) {
+    .landing-hero {
+      width: min(100%, 22rem);
+      min-height: 32rem;
+      justify-content: start;
+      padding-top: 4.5rem;
+    }
+
+    .landing-hero h1 {
+      font-size: clamp(3.8rem, 18vw, 5rem);
+    }
+
+    .hero-button {
+      width: min(21.25rem, 100%);
+      padding-inline: var(--space-8);
+    }
+
+    .featured__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .featured__header {
+      justify-content: space-between;
+      gap: var(--space-5);
+    }
+  }
+
+  @media (max-width: 480px) {
+    .featured__grid {
+      grid-template-columns: 1fr;
+    }
+
+    .landing-footer {
+      align-items: flex-start;
+      flex-direction: column;
+      gap: var(--space-1);
+      padding-top: var(--space-7);
+    }
+  }
+</style>

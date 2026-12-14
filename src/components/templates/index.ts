@@ -8,19 +8,13 @@
 import EditorialSplit from "./EditorialSplit.astro";
 import CinematicHero from "./CinematicHero.astro";
 import SidebarRail from "./SidebarRail.astro";
-import BentoGrid from "./BentoGrid.astro";
-
-export type TemplateKey =
-  | "editorial-split"
-  | "cinematic-hero"
-  | "sidebar-rail"
-  | "bento-grid";
 
 export const templates = {
   "editorial-split": EditorialSplit,
   "cinematic-hero": CinematicHero,
-  "sidebar-rail": SidebarRail,
-  "bento-grid": BentoGrid
+  "sidebar-rail": SidebarRail
 } as const;
+
+export type TemplateKey = keyof typeof templates;
 
 export const defaultTemplate: TemplateKey = "editorial-split";

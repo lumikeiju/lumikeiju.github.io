@@ -1,0 +1,44 @@
+---
+import type { ProjectImage } from "../../data/project";
+import Artwork from "../Artwork.astro";
+
+type Props = {
+  image: ProjectImage;
+  class?: string;
+  imageClass: string;
+  eager?: boolean;
+};
+const { image, class: figureClass, imageClass, eager } = Astro.props;
+---
+
+<figure
+  class:list={[figureClass, { "trim-top": image.transparentTop }]}
+  style={
+    image.transparentTop
+      ? {
+          "--visible-ratio": `${image.width} / ${image.height - image.transparentTop}`
+        }
+      : undefined
+  }
+>
+  <Artwork
+    class={imageClass}
+    image={image}
+    detail
+    eager={eager}
+    sizes={
+      eager
+        ? "(max-width: 900px) 90vw, 620px"
+        : "auto, (max-width: 900px) 90vw, 800px"
+    }
+  />
+  {image.caption && <figcaption>{image.caption}</figcaption>}
+</figure>
+
+<style>
+  figure.trim-top :global(img) {
+    aspect-ratio: var(--visible-ratio);
+    object-fit: cover;
+    object-position: bottom;
+  }
+</style>

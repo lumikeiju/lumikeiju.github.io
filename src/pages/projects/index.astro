@@ -1,0 +1,19 @@
+---
+import ProjectCatalog from "../../components/ProjectCatalog.astro";
+import SiteLayout from "../../layouts/SiteLayout.astro";
+import { registry } from "../../data/registry";
+
+const description =
+  "Maps, editing tools, datasets, and other things I’ve made along the way.";
+---
+
+<SiteLayout page="projects" title="Projects" description={description}>
+  <ProjectCatalog
+    title="Projects"
+    description={description}
+    eyebrow="The Collection"
+    sections={[
+      { slug: "collection-title", name: "Project catalog", entries: registry }
+    ]}
+  />
+</SiteLayout>

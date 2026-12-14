@@ -1,54 +1,79 @@
 <!-- @format -->
 
-# lumikeiju.dev
+# Lumikeiju.dev
 
-The apex Astro static site for **[lumikeiju.dev](https://lumikeiju.dev)**. It is both the project index and the host for the small mini-pages that don't need their own GitHub Pages deployment.
+<p align="center">
+  <img src="docs/artwork/social/github.jpg" alt="A golden paper boat follows a winding river toward a lantern in a mountain valley at dusk." width="100%" />
+</p>
 
-## Architecture
+<p align="center">
+  <strong>Mapping the little things.</strong><br />
+  Open-source tools and maps for the details that matter, from places of belonging to the pathways that connect them.
+</p>
 
-- One homepage at `/` lists every project from [`src/data/registry.ts`](src/data/registry.ts).
-- Each `internal` registry entry gets a dedicated mini-page at `lumikeiju.dev/<slug>/`, generated from `src/data/projects/<slug>.ts` via [`src/pages/[slug]/index.astro`](src/pages/[slug]/index.astro).
-- Each `external` entry just contributes a link card on the homepage; the actual page is served by another repository's GitHub Pages site (or any URL listed in the registry).
-- Per-project LLM summaries are exposed at `lumikeiju.dev/<slug>/llms.txt`, plus a site-level `lumikeiju.dev/llms.txt` covering the project index.
+<p align="center">
+  <a href="https://github.com/lumikeiju/lumikeiju.github.io/actions/workflows/build-and-deploy.yml"><img src="https://github.com/lumikeiju/lumikeiju.github.io/actions/workflows/build-and-deploy.yml/badge.svg?branch=main" alt="Build and deployment status" /></a>
+  <a href="https://www.w3.org/TR/WCAG22/"><img src="https://img.shields.io/badge/accessibility-WCAG%202.2%20AA%20target-2ea44f" alt="Accessibility target: WCAG 2.2 Level AA" /></a>
+  <a href="https://astro.build/"><img src="https://img.shields.io/badge/Astro-191919?logo=astro" alt="Built with Astro" /></a>
+  <a href="https://bun.sh/"><img src="https://img.shields.io/badge/Bun-black?logo=bun" alt="Bun" /></a>
+</p>
 
-### Slug-collision rule
+<p align="center">
+  <a href="https://lumikeiju.dev/"><strong>Visit Lumikeiju.dev</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://lumikeiju.dev/projects/">Projects</a>
+  &nbsp;·&nbsp;
+  <a href="https://lumikeiju.dev/about/">About me</a>
+  &nbsp;·&nbsp;
+  <a href="https://lumikeiju.dev/llms.txt">Agent index</a>
+</p>
 
-GitHub Pages serves project-repo Pages **with precedence** over apex-repo paths. If a slug appears here as `kind: "internal"`, the matching project repository must **not** have GitHub Pages enabled — otherwise it would silently shadow the apex mini-page. The reverse also holds: project repos that host their own site are listed as `kind: "external"` so the apex never tries to claim the same path.
+This repository contains the source code and artwork for Lumikeiju.dev, a personal website and project portfolio featuring OpenStreetMap tools, maps, and open-source experiments.
 
-## Stack
+## What you can explore
 
-- Astro static output
-- TypeScript
-- Bun for dependency management and scripts
-- Prettier for formatting
-- GitHub Pages for deployment
+- **Browse the [project catalog](https://lumikeiju.dev/projects/).** Find interactive maps, editing tools, datasets, and the source code behind them.
+- **Visit the [Saarelai workshops](https://lumikeiju.dev/projects/saarelai/).** Explore JOSM plugins, presets, styles, and validators. Each component links directly to its directory on GitHub.
+- **Read the [Silmärin guides](https://lumikeiju.dev/silmarin/).** Find documentation for my open-source projects.
+- **Change the scenery.** Pick a season and switch between day and night to see the paper landscapes in a different light.
 
-## Commands
+## How it works
 
-Run from the repository root:
+Astro builds the site from a shared [project registry](src/data/registry.ts), [project profiles](src/data/projects/), and [Saarelai workshop list](src/data/saarelai.ts). The same data powers the homepage, catalog, and the domain’s single [llms.txt](https://lumikeiju.dev/llms.txt) index. Builds don’t need the GitHub API.
 
-```powershell
-bun install
+Internal projects get a page at `/<slug>/`. External entries link to an existing destination. Keep GitHub Pages disabled on internal project repositories: a separate deployment would override the page on Lumikeiju.dev.
+
+## Get started
+
+Visit the [live site](https://lumikeiju.dev/) or run it locally with the [Bun](https://bun.sh/) version pinned in [package.json](package.json).
+
+```sh
+bun install --frozen-lockfile
 bun run dev
-bun run build
-bun run preview
-bun run format
 ```
 
-`bun run build` runs `astro check` before generating the static site in `dist/`.
+Open <http://localhost:4321/> in your browser.
 
-## Adding a project
+To format, check, test, and preview the production build:
 
-1. Add an entry to `src/data/registry.ts` (set `kind` to `"internal"` or `"external"`).
-2. For an internal project, add a profile at `src/data/projects/<slug>.ts` matching the `ProjectProfile` shape, and register it in `src/data/projects/index.ts`.
-3. Drop preview images into `public/images/<slug>/` and reference them as `/images/<slug>/<file>` from the profile's `images` array. Set `width` and `height` to prevent layout shift.
-4. Run `bun run build` and verify zero errors and zero warnings.
-5. If the project repository previously hosted its own GitHub Pages site for the same slug, disable Pages on that repository **before** the apex deploy lands; otherwise the project repo will continue to shadow the apex mini-page.
+```sh
+bun format
+bun run verify
+bun preview
+```
 
-## Deployment
+`bun run verify` checks types, builds the site once, and tests that output. Standalone `bun test` creates a fresh temporary build.
 
-`.github/workflows/build.yml` builds the static site and deploys `dist/` to GitHub Pages. The apex CNAME (`public/CNAME`) points the deployment at `lumikeiju.dev`.
+## Documentation
 
-## License
+| Document | What it covers |
+| --- | --- |
+| [Maintainer guide](CONTRIBUTING.md) | Adding projects, running checks, and preparing releases |
+| [Design and artwork](docs/style.md) | Seasonal landscapes, project cards, and social previews |
+| [Accessibility](.agents/instructions/a11y.instructions.md) | Keyboard navigation, contrast, zoom, and reduced motion |
+| [Operations](docs/operations.md) | GitHub Pages, Cloudflare, and deployment checks |
+| [Changelog](CHANGELOG.md) | Notable changes by release |
 
-Released under the MIT License. See [LICENSE](LICENSE).
+## Release and deployment
+
+The [build and deploy workflow](.github/workflows/build-and-deploy.yml) publishes `dist/` to GitHub Pages at [lumikeiju.dev](https://lumikeiju.dev/) from `main`. Pull requests and manual runs on other branches run checks without deploying.

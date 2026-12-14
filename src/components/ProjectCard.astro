@@ -1,0 +1,354 @@
+---
+import Artwork from "./Artwork.astro";
+import ExternalLinkIndicator from "./ExternalLinkIndicator.astro";
+import { projectHref, type RegistryEntry } from "../data/registry";
+import { safeLinkAttrs } from "../lib/links";
+
+type Props = {
+  entry: RegistryEntry;
+  variant: "featured" | "catalog";
+  actionLabel?: string;
+};
+
+const { entry, variant, actionLabel } = Astro.props;
+const featured = variant === "featured";
+const href = projectHref(entry);
+const { image } = entry;
+const sizes = featured
+  ? "auto, (max-width: 480px) 90vw, (max-width: 760px) 45vw, (orientation: portrait) and (max-width: 1080px) 45vw, 23vw"
+  : "auto, (max-width: 760px) 90vw, (max-width: 1050px) 45vw, 30vw";
+const primaryLabel =
+  actionLabel ??
+  (entry.kind === "internal" ? "Open project page" : "Visit project");
+const Container = featured ? (href ? "a" : "div") : "article";
+---
+
+<li class={featured ? "card featured" : "catalog-item"}>
+  <Container
+    class={featured ? "anchor" : "card catalog"}
+    {...(featured && href ? safeLinkAttrs(href) : {})}
+  >
+    {image && (
+      <Artwork
+        image={image}
+        decorative={featured}
+        position={featured ? undefined : image.position}
+        sizes={sizes}
+      />
+    )}
+    <div class="body">
+      <div class="heading">
+        {!featured && <span class="category">{entry.category}</span>}
+        <h3>{entry.name}</h3>
+        {featured && <span class="category">{entry.category}</span>}
+      </div>
+      <p>{entry.tagline}</p>
+      {featured ? (
+        href && (
+          <span class="learn-more">
+            <span>Learn more</span>
+            <span aria-hidden="true">→</span>
+            <ExternalLinkIndicator href={href} />
+          </span>
+        )
+      ) : (
+        <div class="actions">
+          {href ? (
+            <a class="primary" {...safeLinkAttrs(href)}>
+              <span>{primaryLabel}</span>
+              <span aria-hidden="true">→</span>
+              <span class="sr-only">
+                : {entry.name}
+                {actionLabel && ` ${entry.category}`}
+              </span>
+              <ExternalLinkIndicator href={href} />
+            </a>
+          ) : (
+            <span class="status">Coming soon</span>
+          )}
+          {entry.repo && (
+            <a class="repo" {...safeLinkAttrs(entry.repo)}>
+              GitHub
+              <span class="sr-only"> repository for {entry.name}</span>
+              <ExternalLinkIndicator href={entry.repo} />
+            </a>
+          )}
+        </div>
+      )}
+    </div>
+  </Container>
+</li>
+
+<style>
+  .catalog-item {
+    display: flex;
+    min-width: 0;
+  }
+
+  .card {
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-panel);
+    background: var(--color-surface);
+    backdrop-filter: blur(8px);
+    transition:
+      transform var(--motion-interactive),
+      border-color var(--motion-interactive);
+  }
+
+  .card:hover {
+    border-color: var(--color-accent);
+    transform: translateY(-3px);
+  }
+
+  .featured {
+    position: relative;
+    box-shadow: var(--shadow-panel);
+  }
+
+  .catalog,
+  .anchor,
+  .body {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .catalog,
+  .anchor {
+    height: 100%;
+  }
+
+  .catalog {
+    position: relative;
+    width: 100%;
+    --image-height: 15rem;
+  }
+
+  .anchor {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .anchor:focus-visible {
+    outline-offset: -4px;
+  }
+
+  .card :global(picture img) {
+    display: block;
+    width: 100%;
+    border-bottom: 1px solid var(--color-border);
+    object-fit: cover;
+  }
+
+  .featured :global(picture img) {
+    height: auto;
+    aspect-ratio: 2 / 0.96;
+  }
+
+  .catalog :global(picture img) {
+    height: var(--image-height);
+    flex: 0 0 var(--image-height);
+  }
+
+  .featured .body {
+    flex-grow: 1;
+    min-height: 7.05rem;
+    padding: 0.6rem var(--space-4) var(--space-3);
+  }
+
+  .catalog .body {
+    min-height: 14rem;
+    flex: 1 0 auto;
+    padding: var(--space-5) 1.05rem 0.9rem;
+  }
+
+  .heading {
+    display: flex;
+  }
+
+  .featured .heading {
+    flex-wrap: wrap;
+    align-items: start;
+    justify-content: space-between;
+    gap: 0.45rem;
+  }
+
+  .catalog .heading {
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  h3 {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: var(--text-heading);
+    font-weight: 500;
+    line-height: 1;
+    overflow-wrap: anywhere;
+  }
+
+  .featured h3 {
+    min-width: 0;
+    font-size: 1.12rem;
+    line-height: 1.1;
+  }
+
+  .category {
+    border: 1px solid var(--color-secondary-border);
+    border-radius: var(--radius-flag);
+    color: var(--color-secondary);
+    font-family: var(--font-mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .featured .category {
+    flex: 0 0 auto;
+    max-width: 100%;
+    padding: 0.18rem 0.32rem;
+    font-size: 0.625rem;
+    overflow-wrap: anywhere;
+  }
+
+  .catalog .category {
+    align-self: flex-start;
+    padding: 0.18rem 0.35rem;
+    font-size: 0.6rem;
+  }
+
+  p {
+    margin: 0.7rem 0 0;
+    color: var(--color-text-muted);
+    font-family: var(--font-sans);
+    font-size: 0.92rem;
+    line-height: 1.35;
+  }
+
+  .featured p {
+    margin: 0.45rem 0;
+    overflow-wrap: anywhere;
+    font-size: 0.825rem;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-5);
+    margin-top: auto;
+    padding-top: var(--space-5);
+  }
+
+  .learn-more,
+  .actions a {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.35rem;
+    color: var(--color-accent);
+    font-family: var(--font-sans);
+    text-decoration: none;
+  }
+
+  .learn-more {
+    position: relative;
+    z-index: 2;
+    gap: 0.4rem;
+    align-self: flex-start;
+    margin-top: auto;
+    font-size: 0.875rem;
+  }
+
+  .learn-more :global(svg) {
+    width: 0.6rem;
+    height: 0.6rem;
+  }
+
+  .primary {
+    font-size: var(--text-body);
+  }
+
+  .catalog:has(> :global(picture)) .primary::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: var(--image-height);
+  }
+
+  .actions .repo {
+    color: var(--color-text-muted);
+    font-size: 0.82rem;
+  }
+
+  .actions a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .actions :global(svg) {
+    width: 0.7rem;
+    height: 0.7rem;
+  }
+
+  .status {
+    min-height: 2.75rem;
+    padding-top: 0.7rem;
+    color: var(--color-secondary);
+    font-family: var(--font-sans);
+    font-size: 0.95rem;
+  }
+
+  @media (orientation: portrait) and (min-width: 761px) and (max-width: 1080px) {
+    .featured h3 {
+      font-size: var(--text-heading);
+    }
+    .featured .category {
+      font-size: var(--text-label);
+    }
+    .featured .body {
+      min-height: 10rem;
+      padding: var(--space-5) 1.1rem;
+    }
+    .featured p {
+      font-size: 0.95rem;
+    }
+    .learn-more {
+      font-size: var(--text-small);
+    }
+  }
+
+  @media (max-width: 760px) {
+    .catalog .body {
+      min-height: 18rem;
+    }
+    .catalog {
+      --image-height: 12rem;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .featured > div :global(picture img) {
+      aspect-ratio: 2 / 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .card:hover {
+      transform: none;
+    }
+
+    .card {
+      transition: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .card {
+      color: CanvasText !important;
+      background: Canvas;
+      border-color: CanvasText;
+      forced-color-adjust: auto;
+    }
+  }
+</style>

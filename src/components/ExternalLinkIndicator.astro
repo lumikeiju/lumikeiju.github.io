@@ -1,0 +1,14 @@
+---
+import { isExternal } from "../lib/links";
+import ExternalLinkIcon from "./ExternalLinkIcon.astro";
+
+type Props = { href: string; showIcon?: boolean };
+const { href, showIcon = true } = Astro.props;
+---
+
+{isExternal(href) && (
+  <>
+    {showIcon && <ExternalLinkIcon />}
+    <span class="sr-only"> (opens in a new tab)</span>
+  </>
+)}

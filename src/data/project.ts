@@ -1,3 +1,5 @@
+import type { TemplateKey } from "../components/templates";
+
 export type ProjectLink = {
   label: string;
   href: string;
@@ -6,21 +8,39 @@ export type ProjectLink = {
   primary?: boolean;
 };
 
-export type ProjectImage = {
+export function projectActions(links: readonly ProjectLink[]) {
+  const primary = links.find((link) => link.primary) ?? links[0];
+  if (!primary) return [];
+  return [primary, ...links.filter((link) => link !== primary)];
+}
+
+export type ImageDescriptor = {
   src: string;
   alt: string;
-  caption?: string;
   /** Intrinsic width in pixels. Set to prevent layout shift. */
-  width?: number;
+  width: number;
   /** Intrinsic height in pixels. Set to prevent layout shift. */
-  height?: number;
-  /**
-   * Optional theme-specific source overrides. When provided, the carousel
-   * shows the matching variant for the active `[data-theme]`. The base
-   * `src` is used as a fallback and as the eager-loaded initial image.
-   */
-  srcLight?: string;
-  srcDark?: string;
+  height: number;
+};
+
+export const projectArtwork = (
+  slug: string,
+  alt: string,
+  { width, height } = { width: 2496, height: 1664 }
+): ImageDescriptor => ({
+  src: `/images/${slug}/project_${slug}.png`,
+  alt,
+  width,
+  height
+});
+
+export const repositoryDescriptions = {
+  standard: "Repository on GitHub."
+} as const;
+
+export type ProjectImage = ImageDescriptor & {
+  transparentTop?: number;
+  caption?: string;
 };
 
 export type ProjectStat = {
@@ -28,29 +48,29 @@ export type ProjectStat = {
   value: string;
 };
 
-/**
- * Identifier of the layout template used to render this project's page.
- * Must match a key in `src/components/templates/index.ts`. Omit to use the
- * default template.
- */
-export type ProjectTemplate =
-  | "editorial-split"
-  | "cinematic-hero"
-  | "sidebar-rail"
-  | "bento-grid";
+export type ProjectDetails = {
+  summaryTitle?: string;
+  galleryTitle?: string;
+  summary: string[];
+  stats: ProjectStat[];
+  repositoryDescription?: string;
+  links?: ProjectLink[];
+  leadAlt?: string;
+  gallery: ProjectImage[];
+  /** Layout template to render this project with. */
+  template?: TemplateKey;
+  /** Optional theme color used for browser UI chrome and accent metadata. */
+  themeColor?: string;
+  socialPreviewSubject: string;
+};
 
-export type ProjectProfile = {
+export type ProjectProfile = Omit<
+  ProjectDetails,
+  "repositoryDescription" | "links" | "leadAlt" | "gallery"
+> & {
+  images: ProjectImage[];
   name: string;
   slug: string;
   tagline: string;
-  summary: string[];
-  stats: ProjectStat[];
   links: ProjectLink[];
-  images: ProjectImage[];
-  /** Layout template to render this project with. */
-  template?: ProjectTemplate;
-  /** Optional theme color used for browser UI chrome and accent metadata. */
-  themeColor?: string;
-  /** Optional path or absolute URL to a social/OG preview image. */
-  ogImage?: string;
 };
