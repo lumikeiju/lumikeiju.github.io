@@ -1,0 +1,312 @@
+---
+import CollectionCount from "../../components/CollectionCount.astro";
+import ExternalLinkIndicator from "../../components/ExternalLinkIndicator.astro";
+import PageFooter from "../../components/PageFooter.astro";
+import SiteLayout from "../../layouts/SiteLayout.astro";
+import { socialLinks } from "../../data/site";
+import { safeLinkAttrs } from "../../lib/links";
+import { withBasePath } from "../../lib/urls";
+
+const description =
+  "I make maps, write open-source software, and spend a lot of time thinking about how we understand and represent the places around us.";
+const projectsHref = `${import.meta.env.BASE_URL}projects/`;
+---
+
+<SiteLayout page="about" title="About" description={description}>
+  <main id="main-content" tabindex="-1">
+    <section class="about-hero" aria-labelledby="about-title">
+      <p class="about-hero__eyebrow">About Me</p>
+      <h1 id="about-title">
+        Hi, I'm
+        <br />
+        Lumikeiju!
+      </h1>
+      <p class="about-hero__copy">{description}</p>
+      <a class="hero-button" href={projectsHref}>
+        See the projects <span aria-hidden="true">&rarr;</span>
+      </a>
+    </section>
+
+    <div class="about-content">
+      <section class="about-note" aria-labelledby="note-title">
+        <h2 id="note-title">Mapping and making</h2>
+        <p>
+          Much of my work revolves around OpenStreetMap. I’m particularly
+          interested in the details that are easy to overlook: micromapping, the
+          pedestrian network, and the everyday infrastructure that shapes how
+          people move through a place.
+        </p>
+        <p>
+          Sometimes that means contributing data. Sometimes it means building a
+          tool to make mapping a little easier. And sometimes it means following
+          an entirely unrelated idea, just to see where it goes!
+        </p>
+      </section>
+
+      <section class="socials" aria-labelledby="socials-title">
+        <header class="socials__header">
+          <div>
+            <p class="socials__eyebrow">Open channels</p>
+            <h2 id="socials-title">Find me online.</h2>
+          </div>
+          <span class="socials__count">
+            <CollectionCount count={socialLinks.length} unit="link" />
+          </span>
+        </header>
+        <ul class="socials__grid" role="list">
+          {socialLinks.map((social) => (
+            <li>
+              <a class="social-link" {...safeLinkAttrs(social.href)}>
+                <span class="social-link__mark" aria-hidden="true">
+                  <img
+                    src={withBasePath(`/icons/social/${social.icon}.svg`)}
+                    width="16"
+                    height="16"
+                    alt=""
+                  />
+                </span>
+                <span class="social-link__name">{social.name}</span>
+                <span class="social-link__arrow" aria-hidden="true">
+                  &nearr;
+                </span>
+                <ExternalLinkIndicator href={social.href} showIcon={false} />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+
+    <PageFooter />
+  </main>
+</SiteLayout>
+
+<style>
+  .about-hero {
+    width: min(35rem, 100%);
+    min-height: 34rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: var(--space-5) 0 var(--space-9) 0.2rem;
+  }
+
+  .about-hero__eyebrow,
+  .socials__eyebrow {
+    margin: 0 0 var(--space-3);
+    color: var(--color-secondary-on-art);
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    letter-spacing: 0.26em;
+    text-transform: uppercase;
+  }
+
+  .about-hero h1 {
+    margin: 0;
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    font-size: clamp(4rem, 8vw, 6.4rem);
+    font-weight: 500;
+    letter-spacing: -0.045em;
+    line-height: 0.81;
+    overflow-wrap: anywhere;
+  }
+
+  .about-hero__copy {
+    max-width: 40ch;
+    margin: 1.2rem 0 0;
+    color: var(--color-text-muted);
+    font-family: var(--font-sans);
+    font-size: 1.1rem;
+    line-height: 1.45;
+  }
+
+  .hero-button {
+    width: min(21.25rem, 100%);
+    margin-top: var(--space-6);
+  }
+
+  .about-content {
+    display: grid;
+    grid-template-columns: minmax(14rem, 0.7fr) minmax(0, 1.3fr);
+    gap: 1.35rem;
+    align-items: start;
+    padding: var(--space-8) 0;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .about-note,
+  .socials {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-panel);
+    background: rgb(3 21 32 / 84%);
+    backdrop-filter: blur(8px);
+  }
+
+  .about-note {
+    padding: var(--space-6);
+  }
+
+  .about-note h2,
+  .socials h2 {
+    margin: 0;
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    font-size: 1.7rem;
+    font-weight: 500;
+    line-height: 1;
+  }
+
+  .about-note p {
+    margin: var(--space-5) 0 0;
+    color: var(--color-text-muted);
+    font-family: var(--font-sans);
+    font-size: 0.95rem;
+    line-height: 1.45;
+  }
+
+  .socials {
+    padding: var(--space-6);
+  }
+
+  .socials__header {
+    display: flex;
+    align-items: start;
+    justify-content: space-between;
+    gap: var(--space-5);
+    margin-bottom: var(--space-5);
+  }
+
+  .socials__count {
+    color: var(--color-secondary);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+  }
+
+  .socials__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .social-link {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+    min-height: 3.75rem;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-2) 0.7rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-item);
+    color: var(--color-text);
+    text-decoration: none;
+    transition:
+      border-color var(--motion-action),
+      transform var(--motion-action);
+  }
+
+  .social-link:hover {
+    border-color: var(--color-accent);
+    transform: translateY(-2px);
+  }
+
+  .social-link__mark {
+    display: grid;
+    min-height: 2rem;
+    place-items: center;
+    padding: 0.2rem;
+  }
+
+  .social-link__mark img {
+    filter: invert(1) sepia(0.35);
+  }
+
+  .social-link__name {
+    min-width: 0;
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    font-size: 0.95rem;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+  }
+
+  .social-link__arrow {
+    color: var(--color-accent);
+    font-family: var(--font-sans);
+    font-size: var(--text-lead);
+  }
+
+  @media (max-width: 1050px) {
+    .about-content {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 760px) {
+    .about-hero {
+      width: min(100%, 30rem);
+      min-height: 37rem;
+      justify-content: start;
+      padding-top: 6rem;
+    }
+
+    .about-hero h1 {
+      font-size: clamp(3.8rem, 18vw, 5rem);
+    }
+
+    .about-hero__copy {
+      font-size: var(--text-body);
+    }
+
+    .about-content {
+      padding-top: var(--space-7);
+    }
+
+    .socials__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .about-hero {
+      min-height: 36rem;
+      padding-top: 5rem;
+    }
+
+    .hero-button {
+      padding-inline: 1.75rem;
+      font-size: 1.45rem;
+    }
+
+    .about-note,
+    .socials {
+      padding: var(--space-5);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .social-link:hover {
+      transform: none;
+    }
+
+    .social-link {
+      transition: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .about-note,
+    .socials,
+    .social-link {
+      color: CanvasText !important;
+      background: Canvas;
+      border-color: CanvasText;
+      forced-color-adjust: auto;
+    }
+  }
+</style>

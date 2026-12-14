@@ -1,0 +1,43 @@
+---
+import { footerMotto } from "../data/site";
+---
+
+<footer class="page-footer">
+  <p>{footerMotto}</p>
+  <a href={import.meta.env.BASE_URL}>
+    return to home page <span aria-hidden="true">&rarr;</span>
+  </a>
+</footer>
+
+<style>
+  .page-footer {
+    display: flex;
+    min-height: 5rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-5);
+    color: var(--color-footer);
+    font-family: var(--font-sans);
+    font-size: 0.82rem;
+    font-style: italic;
+  }
+
+  .page-footer p {
+    margin: 0;
+  }
+
+  .page-footer a {
+    color: var(--color-accent-on-art);
+    font-size: var(--text-small);
+    text-decoration: none;
+  }
+
+  @media (max-width: 480px) {
+    .page-footer {
+      align-items: flex-start;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.35rem;
+    }
+  }
+</style>

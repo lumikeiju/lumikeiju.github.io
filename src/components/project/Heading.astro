@@ -1,0 +1,10 @@
+---
+import type { ProjectProfile } from "../../data/project";
+
+type Props = { project: ProjectProfile; taglineClass?: string };
+const { project, taglineClass = "tagline" } = Astro.props;
+---
+
+<p class="eyebrow">Project notes</p>
+<h1 id={`tpl-${project.slug}-title`}>{project.name}</h1>
+<p class={taglineClass}>{project.tagline}</p>

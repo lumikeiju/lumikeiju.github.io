@@ -1,0 +1,92 @@
+/* Shared seasonal visual system for every rendered site page. */
+
+:root {
+  color-scheme: dark;
+}
+
+html {
+  background: var(--color-canvas);
+  font-family: var(--font-sans);
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  color: var(--color-text);
+  background: var(--color-canvas);
+  line-height: 1.5;
+}
+
+.seasonal-page {
+  position: relative;
+  isolation: isolate;
+  min-height: 100svh;
+  overflow: hidden;
+  padding: 0 clamp(1.25rem, 5vw, 4.7rem);
+  color: var(--color-text);
+  background: var(--color-canvas);
+}
+
+.seasonal-page__art {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  background-position: center 34%;
+  background-size: cover;
+}
+
+.seasonal-page__art::before {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: rgb(3 21 32 / 76%);
+}
+
+.seasonal-page:focus {
+  outline: 0;
+}
+
+@media (max-width: 760px) {
+  .seasonal-page {
+    padding: 0 var(--space-5) var(--space-8);
+    overflow: visible;
+  }
+
+  .seasonal-page__art {
+    height: 45rem;
+    background-position: 58% top;
+    background-size: auto 45rem;
+    background-repeat: no-repeat;
+  }
+
+  .seasonal-page__art::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+    background:
+      linear-gradient(90deg, var(--color-canvas) 0 32%, transparent 72%),
+      linear-gradient(0deg, var(--color-canvas) 0, transparent 35%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+@media (forced-colors: active) {
+  .seasonal-page {
+    color: CanvasText;
+    background: Canvas;
+  }
+
+  .seasonal-page__art {
+    display: none;
+  }
+
+  .seasonal-page a:focus-visible,
+  .seasonal-page button:focus-visible {
+    outline-color: Highlight;
+  }
+}

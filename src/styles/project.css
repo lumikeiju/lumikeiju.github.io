@@ -1,0 +1,202 @@
+/* Internal project page treatment. */
+.seasonal-project-page {
+  overflow: visible;
+}
+
+.seasonal-project-page .project-template {
+  width: min(1240px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: var(--padding-project);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.seasonal-project-page .eyebrow {
+  margin: 0 0 0.7rem;
+  color: var(--color-secondary-on-art);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.seasonal-project-page .project-template h1,
+.seasonal-project-page .project-template h2 {
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-weight: 500;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+}
+
+.seasonal-project-page .btn {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0 var(--space-5);
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  font-weight: 600;
+  text-decoration: none;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.seasonal-project-page .btn--primary {
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+}
+
+.seasonal-project-page .btn--primary:hover {
+  filter: brightness(1.08);
+}
+
+.seasonal-project-page .btn--ghost {
+  border-color: var(--color-border);
+  color: var(--color-text);
+  background: rgb(3 21 32 / 60%);
+}
+
+.seasonal-project-page .btn--ghost:hover {
+  border-color: var(--color-accent);
+}
+
+.seasonal-project-page .project-template .tagline,
+.seasonal-project-page .project-template .story__p,
+.seasonal-project-page .project-template .prose p {
+  color: var(--color-text-muted);
+}
+
+.seasonal-project-page .cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: 1.7rem;
+}
+
+.seasonal-project-page .hero__media figcaption,
+.seasonal-project-page .card figcaption,
+.seasonal-project-page .strip__item figcaption,
+.seasonal-project-page .shot figcaption {
+  position: absolute;
+  right: 1rem;
+  bottom: 1rem;
+  left: 1rem;
+  padding: 0.6rem var(--space-4);
+  border-radius: 0.25rem;
+  color: #ffffff;
+  background: rgb(0 0 0 / 68%);
+  font-family: var(--font-sans);
+  font-size: var(--text-small);
+}
+
+.seasonal-project-page .prose h2,
+.seasonal-project-page .strip__head h2,
+.seasonal-project-page .gallery__head h2,
+.seasonal-project-page .refs h2 {
+  margin: 0 0 var(--space-5);
+  font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+  line-height: 0.95;
+}
+
+.seasonal-project-page .prose p {
+  margin: 0 0 var(--space-5);
+}
+
+.seasonal-project-page .metabar dt,
+.seasonal-project-page .rail__meta dt {
+  color: var(--color-secondary-on-art);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.seasonal-project-page .refs ul,
+.seasonal-project-page .rail__links {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.seasonal-project-page .refs li a,
+.seasonal-project-page .rail__link {
+  display: flex;
+  min-height: 2.75rem;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: 0.8rem var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  color: var(--color-text);
+  background: var(--color-surface-tint);
+  text-decoration: none;
+}
+
+.seasonal-project-page .refs li a:hover,
+.seasonal-project-page .rail__link:hover {
+  border-color: var(--color-accent);
+}
+
+.seasonal-project-page .refs li a > span,
+.seasonal-project-page .rail__link span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  font-weight: 600;
+}
+
+.seasonal-project-page .refs li a small,
+.seasonal-project-page .rail__link small {
+  color: var(--color-text-muted);
+  font-family: var(--font-sans);
+  font-size: var(--text-small);
+}
+
+@media (max-width: 760px) {
+  .seasonal-project-page .project-template {
+    width: 100%;
+    padding-top: var(--space-8);
+  }
+}
+
+@media (max-width: 760px), (forced-colors: active) {
+  .seasonal-project-page .hero__media figcaption,
+  .seasonal-project-page .card figcaption,
+  .seasonal-project-page .strip__item figcaption {
+    position: static;
+    border-radius: 0;
+  }
+}
+
+@media (forced-colors: active) {
+  .seasonal-project-page .hero__copy,
+  .seasonal-project-page .hero__media,
+  .seasonal-project-page .prose,
+  .seasonal-project-page .refs,
+  .seasonal-project-page .strip,
+  .seasonal-project-page .shot {
+    color: CanvasText !important;
+    background: Canvas;
+    border-color: CanvasText;
+    forced-color-adjust: auto;
+  }
+
+  .seasonal-project-page .project-template a {
+    border-color: LinkText;
+    text-decoration: underline;
+  }
+
+  .seasonal-project-page .project-template :focus-visible {
+    outline-color: Highlight;
+  }
+}

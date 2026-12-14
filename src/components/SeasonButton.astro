@@ -1,0 +1,28 @@
+---
+import { defaultSeason, type Season } from "../data/site";
+
+type Props = { season: Season };
+const { season } = Astro.props;
+---
+
+<button
+  type="button"
+  class="appearance-controls__button"
+  data-season={season}
+  role="radio"
+  aria-checked={season === defaultSeason}
+  aria-label={`${season[0].toUpperCase()}${season.slice(1)}`}
+  tabindex={season === defaultSeason ? 0 : -1}
+>
+  <svg
+    viewBox="0 0 24 24"
+    aria-hidden="true"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  >
+    <slot />
+  </svg>
+</button>

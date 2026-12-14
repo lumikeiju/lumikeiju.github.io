@@ -1,30 +1,49 @@
 import type { APIRoute } from "astro";
 import { internalSlugs } from "../data/registry";
+import { saarelai } from "../data/saarelai";
+import { navigation } from "../data/site";
+import { absoluteUrl } from "../lib/urls";
+
+const escapeXml = (value: string): string =>
+  value.replace(
+    /[<>&'\"]/g,
+    (character) =>
+      ({
+        "<": "&lt;",
+        ">": "&gt;",
+        "&": "&amp;",
+        "'": "&apos;",
+        '"': "&quot;"
+      })[character] ?? character
+  );
 
 /**
- * Static sitemap for the apex Lumikeiju site. Covers the homepage plus every
- * internal project mini-page generated under `[slug]/index.astro`. External
- * project repos that are hosted separately maintain their own sitemaps.
+ * Static sitemap for the apex Lumikeiju site. Covers the public index pages
+ * plus every internal project mini-page generated under `[slug]/index.astro`.
+ * External project repos that are hosted separately maintain their own
+ * sitemaps.
  */
 export const GET: APIRoute = ({ site }) => {
   if (!site) {
     return new Response("", { status: 204 });
   }
 
-  const base = import.meta.env.BASE_URL;
-  const home = new URL(base, site).href;
-  const lastmod = new Date().toISOString().slice(0, 10);
-
-  const urls: string[] = [
-    `  <url>\n    <loc>${home}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>1.0</priority>\n  </url>`
+  const publicPages = [
+    ...[...navigation].sort((left, right) =>
+      left.path.localeCompare(right.path)
+    ),
+    { path: saarelai.href, sitemapPriority: "0.8" },
+    ...internalSlugs.map((slug) => ({
+      path: `/${slug}/`,
+      sitemapPriority: "0.8"
+    }))
   ];
-
-  for (const slug of internalSlugs) {
-    const loc = new URL(`${base}${slug}/`, site).href;
-    urls.push(
-      `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.8</priority>\n  </url>`
-    );
-  }
+  const urls: string[] = publicPages.map(
+    ({ path, sitemapPriority: priority }) => {
+      const loc = absoluteUrl(path, site);
+      return `  <url>\n    <loc>${escapeXml(loc)}</loc>\n    <changefreq>monthly</changefreq>\n    <priority>${priority}</priority>\n  </url>`;
+    }
+  );
 
   const body =
     `<?xml version="1.0" encoding="UTF-8"?>\n` +

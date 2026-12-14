@@ -2,297 +2,190 @@
 /**
  * Sidebar Rail template.
  *
- * Sticky left rail holds title, tagline, meta, and links. The right column is
- * a scrollable long-form treatment: summary, then a vertical stack of
- * full-width images with captions, like a portfolio case study.
+ * Sticky left rail holds title, metadata, and links. The right column contains
+ * the project summary and a vertical gallery of images.
  */
 import type { ProjectProfile } from "../../data/project";
-import ThemeToggle from "../ThemeToggle.astro";
-import ExternalLinkIcon from "../ExternalLinkIcon.astro";
-import { isExternal, externalLinkAttrs } from "../../lib/links";
-import { withBasePath } from "../../lib/urls";
+import Heading from "../project/Heading.astro";
+import Figure from "../project/Figure.astro";
+import Summary from "../project/Summary.astro";
+import LinkList from "../project/LinkList.astro";
+import Stats from "../project/Stats.astro";
 
 type Props = {
   project: ProjectProfile;
 };
 
 const { project } = Astro.props;
-const titleId = `tpl-${project.slug}-title`;
-const summaryId = `tpl-${project.slug}-summary`;
 const galleryId = `tpl-${project.slug}-gallery`;
 ---
 
-<div class="topbar">
-  <a href={withBasePath("/")} class="back-link">← All projects</a>
-  <ThemeToggle />
-</div>
+<main
+  id="main-content"
+  class="project-template project-template--sidebar"
+  tabindex="-1"
+>
+  <header class="rail">
+    <Heading project={project} taglineClass="rail__tagline" />
 
-<main id="main-content" class="shell">
-  <aside class="rail" aria-labelledby={titleId}>
-    <p class="eyebrow">Lumikeiju presents&hellip;</p>
-    <h1 id={titleId}>{project.name}</h1>
-    <p class="rail__tagline">{project.tagline}</p>
+    {project.stats.length > 0 && (
+      <Stats stats={project.stats} class="rail__meta" />
+    )}
 
-    {
-      project.stats.length > 0 && (
-        <dl class="rail__meta">
-          {project.stats.map((stat) => (
-            <div>
-              <dt>{stat.label}</dt>
-              <dd>{stat.value}</dd>
-            </div>
-          ))}
-        </dl>
-      )
-    }
-
-    {
-      project.links.length > 0 && (
-        <ul class="rail__links" aria-label="Project links">
-          {project.links.map((link) => (
-            <li>
-              <a
-                class={
-                  link.primary ? "rail__link rail__link--primary" : "rail__link"
-                }
-                href={link.href}
-                {...externalLinkAttrs(link.href)}
-              >
-                <span>
-                  {link.label}
-                  {isExternal(link.href) && (
-                    <>
-                      <ExternalLinkIcon />
-                      <span class="sr-only"> (opens in a new tab)</span>
-                    </>
-                  )}
-                </span>
-                <small>{link.description}</small>
-              </a>
-            </li>
-          ))}
-        </ul>
-      )
-    }
-  </aside>
+    {project.links.length > 0 && <LinkList links={project.links} rail />}
+  </header>
 
   <article class="story">
-    {
-      project.summary.length > 0 && (
-        <section aria-labelledby={summaryId}>
-          <p class="eyebrow">Overview</p>
-          <h2 id={summaryId}>What this project is</h2>
-          {project.summary.map((p) => (
-            <p class="story__p">{p}</p>
-          ))}
-        </section>
-      )
-    }
+    <Summary project={project} variant="story" />
 
-    {
-      project.images.length > 0 && (
-        <section aria-labelledby={galleryId}>
-          <p class="eyebrow">Gallery</p>
-          <h2 id={galleryId}>Images</h2>
-          {project.images.map((img) => (
-            <figure class="shot">
-              <img
-                class="shot__img shot__img--light"
-                src={withBasePath(img.srcLight ?? img.src)}
-                alt={img.alt}
-                width={img.width}
-                height={img.height}
-                loading="lazy"
-                decoding="async"
-              />
-              <img
-                class="shot__img shot__img--dark"
-                src={withBasePath(img.srcDark ?? img.src)}
-                alt={img.alt}
-                width={img.width}
-                height={img.height}
-                loading="lazy"
-                decoding="async"
-              />
-              {img.caption && <figcaption>{img.caption}</figcaption>}
-            </figure>
-          ))}
-        </section>
-      )
-    }
+    {project.images.length > 0 && (
+      <section aria-labelledby={galleryId}>
+        <p class="eyebrow">Gallery</p>
+        <h2 id={galleryId}>{project.galleryTitle ?? "Project images"}</h2>
+        {project.images.map((img) => (
+          <Figure class="shot" image={img} imageClass="shot__img" />
+        ))}
+      </section>
+    )}
   </article>
 </main>
 
 <style>
-  .topbar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 14px clamp(16px, 3vw, 32px) 0;
-  }
-
-  .eyebrow {
-    margin: 0 0 12px;
-    color: var(--color-accent);
-    font-size: 0.78rem;
-    font-weight: 800;
-    text-transform: uppercase;
-  }
-
-  .shell {
+  .project-template--sidebar {
     display: grid;
-    grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
-    width: min(1280px, calc(100% - 32px));
-    margin: 0 auto;
-    padding: 16px 0 64px;
-  }
-  @media (max-width: 900px) {
-    .shell {
-      grid-template-columns: 1fr;
-    }
+    grid-template-columns: minmax(17rem, 22rem) minmax(0, 1fr);
   }
 
   .rail {
     position: sticky;
-    top: 24px;
+    top: 1.5rem;
     align-self: start;
-    padding: clamp(20px, 3vw, 32px);
-    border-right: 1px solid var(--color-line);
-  }
-  @media (max-width: 900px) {
-    .rail {
-      position: static;
-      border-right: 0;
-      border-bottom: 1px solid var(--color-line);
-    }
-  }
-  .rail h1 {
-    margin: 0;
-    font-size: clamp(1.5rem, 3.5vw, 2.2rem);
-    line-height: 1.05;
-    overflow-wrap: break-word;
-    max-width: none;
-  }
-  .rail__tagline {
-    margin: 16px 0 24px;
-    color: var(--color-muted);
-    line-height: 1.55;
-    font-size: 1rem;
-  }
-  .rail__meta {
-    margin: 0 0 24px;
-    padding: 16px 0;
-    border-top: 1px solid var(--color-line);
-    border-bottom: 1px solid var(--color-line);
-    display: grid;
-    gap: 12px;
-  }
-  .rail__meta div {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 12px;
-  }
-  .rail__meta dt {
-    color: var(--color-muted);
-    font-size: 0.78rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    font-weight: 800;
-  }
-  .rail__meta dd {
-    margin: 0;
-    font-weight: 800;
-    font-size: 1rem;
+    padding: var(--padding-panel);
+    border-right: 1px solid var(--color-border);
   }
 
-  .rail__links {
-    list-style: none;
+  .project-template--sidebar :global(.rail h1) {
+    max-width: none;
     margin: 0;
-    padding: 0;
+    font-size: clamp(2rem, 3.5vw, 3.2rem);
+    line-height: 0.9;
+  }
+
+  .project-template--sidebar :global(.rail__tagline) {
+    margin: var(--space-5) 0 var(--space-7);
+    color: var(--color-text-muted);
+    font-family: var(--font-sans);
+    font-size: 1.05rem;
+    line-height: 1.45;
+  }
+
+  .project-template--sidebar :global(.rail__meta) {
     display: grid;
-    gap: 10px;
+    gap: 0.7rem;
+    margin: 0 0 var(--space-7);
+    padding: var(--space-5) 0;
+    border-top: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border);
   }
-  .rail__link {
-    display: block;
-    padding: 12px 14px;
-    border: 1px solid var(--color-line);
-    border-radius: var(--radius);
-    background: var(--color-surface);
-    text-decoration: none;
-    color: var(--color-ink);
-  }
-  .rail__link:hover {
-    border-color: var(--color-primary);
-  }
-  .rail__link span {
+
+  .project-template--sidebar :global(.rail__meta div) {
     display: flex;
-    align-items: center;
-    gap: 6px;
-    font-weight: 800;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-4);
   }
-  .rail__link small {
+
+  .project-template--sidebar :global(.rail__meta dd) {
+    margin: 0;
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+  }
+
+  .project-template--sidebar :global(.rail__links) {
+    gap: var(--space-3);
+  }
+
+  .project-template--sidebar :global(.rail__link) {
     display: block;
-    margin-top: 4px;
-    color: var(--color-muted);
-    font-size: 0.85rem;
-    line-height: 1.4;
   }
-  .rail__link--primary {
-    background: var(--color-primary);
-    color: var(--color-primary-contrast);
+
+  .project-template--sidebar :global(.rail__link--primary) {
     border-color: transparent;
+    color: var(--color-on-accent);
+    background: var(--color-accent);
   }
-  .rail__link--primary:hover {
-    background: var(--color-primary-strong);
-  }
-  .rail__link--primary small {
-    color: rgb(255 255 255 / 80%);
+
+  .project-template--sidebar :global(.rail__link--primary small) {
+    color: var(--color-on-accent);
   }
 
   .story {
-    padding: clamp(20px, 4vw, 48px);
-  }
-  .story h2 {
-    margin: 0 0 20px;
-    font-size: clamp(1.6rem, 3vw, 2.2rem);
-  }
-  .story section + section {
-    margin-top: 56px;
-  }
-  .story__p {
-    margin: 0 0 18px;
-    color: var(--color-muted);
-    font-size: 1.08rem;
-    line-height: 1.75;
-    max-width: 65ch;
+    padding: 1.5rem clamp(1.25rem, 4vw, 3rem);
   }
 
-  .shot {
-    margin: 0 0 32px;
-    position: relative;
-    border-radius: var(--radius);
-    overflow: hidden;
-    background: var(--color-surface);
-    border: 1px solid var(--color-line);
-    box-shadow: 0 18px 48px var(--color-shadow);
+  .project-template--sidebar :global(.story h2) {
+    margin: 0 0 var(--space-6);
+    font-size: clamp(2rem, 3.5vw, 3rem);
+    line-height: 0.9;
   }
-  .shot__img {
+
+  .project-template--sidebar :global(.story section + section) {
+    margin-top: 3.5rem;
+  }
+
+  .project-template--sidebar :global(.story__p) {
+    max-width: 65ch;
+    margin: 0 0 1.1rem;
+    font-family: var(--font-sans);
+    font-size: var(--text-lead);
+    line-height: 1.55;
+  }
+
+  .project-template--sidebar :global(.shot) {
+    position: relative;
+    margin: 0 0 var(--space-8);
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-panel);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-panel);
+  }
+
+  .project-template--sidebar :global(:where(.shot__img)) {
     display: block;
     width: 100%;
     height: auto;
     max-height: min(600px, 70vh);
     object-fit: contain;
   }
-  :global([data-theme="dark"]) .shot__img--light,
-  :global([data-theme="light"]) .shot__img--dark {
-    display: none;
-  }
-  .shot figcaption {
-    padding: 12px 16px;
-    color: var(--color-muted);
+
+  .project-template--sidebar :global(.shot figcaption) {
+    position: static;
+    padding: var(--space-4) var(--space-5);
+    border-top: 1px solid var(--color-border);
+    border-radius: 0;
+    color: var(--color-text-muted);
     background: var(--color-surface);
-    border-top: 1px solid var(--color-line);
-    font-size: 0.95rem;
+  }
+
+  @media (max-width: 1050px) {
+    .project-template--sidebar {
+      grid-template-columns: 1fr;
+    }
+
+    .rail {
+      position: static;
+      border-right: 0;
+      border-bottom: 1px solid var(--color-border);
+    }
+  }
+
+  @media (max-width: 760px) {
+    .rail,
+    .story {
+      padding-right: 0;
+      padding-left: 0;
+    }
   }
 </style>

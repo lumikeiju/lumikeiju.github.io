@@ -8,16 +8,21 @@ export const withBasePath = (path: string): string => {
     return path;
   }
 
-  const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+  const base = (import.meta.env?.BASE_URL ?? "/").replace(/\/$/, "");
   return `${base}${path}`;
 };
 
 export const absoluteUrl = (path: string, site?: URL | string): string => {
   const resolvedPath = withBasePath(path);
 
-  if (!site || hasUrlScheme(resolvedPath)) {
+  if (hasUrlScheme(resolvedPath)) {
+    const parsed = new URL(resolvedPath);
+    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+      throw new Error(`Unsupported metadata URL protocol: ${parsed.protocol}`);
+    }
     return resolvedPath;
   }
 
+  if (!site) return resolvedPath;
   return new URL(resolvedPath, site).href;
 };

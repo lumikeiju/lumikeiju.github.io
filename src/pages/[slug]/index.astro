@@ -1,14 +1,13 @@
 ---
 import SiteLayout from "../../layouts/SiteLayout.astro";
+import "../../styles/project.css";
 import { templates, defaultTemplate } from "../../components/templates";
-import type { ProjectProfile } from "../../data/project";
-import { internalProjects, type InternalSlug } from "../../data/projects";
-import { siteName } from "../../data/site";
+import { internalProjects } from "../../data/projects";
 
 export const getStaticPaths = () =>
-  (Object.keys(internalProjects) as InternalSlug[]).map((slug) => ({
-    params: { slug },
-    props: { project: internalProjects[slug] as ProjectProfile }
+  Object.values(internalProjects).map((project) => ({
+    params: { slug: project.slug },
+    props: { project }
   }));
 
 const { project } = Astro.props;
@@ -16,7 +15,8 @@ const Template = templates[project.template ?? defaultTemplate];
 ---
 
 <SiteLayout
-  title={`${project.name} | ${siteName}`}
+  page="project-detail"
+  title={project.name}
   description={project.tagline}
   project={project}
 >

@@ -1,0 +1,33 @@
+---
+import type { ProjectProfile } from "../../data/project";
+
+type Props = {
+  project: ProjectProfile;
+  variant?: "prose" | "columns" | "story";
+};
+const { project, variant = "prose" } = Astro.props;
+const summaryId = `tpl-${project.slug}-summary`;
+const sectionClass = {
+  prose: "prose",
+  columns: "prose",
+  story: undefined
+}[variant];
+---
+
+{project.summary.length > 0 && (
+  <section class={sectionClass} aria-labelledby={summaryId}>
+    <p class="eyebrow">Overview</p>
+    <h2 id={summaryId}>{project.summaryTitle ?? "About the project"}</h2>
+    {variant === "columns" ? (
+      <div class="prose__body">
+        {project.summary.map((paragraph) => (
+          <p>{paragraph}</p>
+        ))}
+      </div>
+    ) : (
+      project.summary.map((paragraph) => (
+        <p class={variant === "story" ? "story__p" : undefined}>{paragraph}</p>
+      ))
+    )}
+  </section>
+)}

@@ -23,6 +23,9 @@ updates:
       time: "14:00"
     cooldown:
       default-days: 3
+    ignore:
+      - dependency-name: "typescript"
+        versions: [">=7"]
     commit-message:
       prefix: "chore"
       include: "scope"

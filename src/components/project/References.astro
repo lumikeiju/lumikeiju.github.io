@@ -1,0 +1,16 @@
+---
+import type { ProjectProfile } from "../../data/project";
+import LinkList from "./LinkList.astro";
+
+type Props = { project: ProjectProfile; sectionClass?: string };
+const { project, sectionClass = "refs" } = Astro.props;
+const linksId = `tpl-${project.slug}-links`;
+---
+
+{project.links.length > 0 && (
+  <section class={sectionClass} aria-labelledby={linksId}>
+    <p class="eyebrow">References</p>
+    <h2 id={linksId}>Project resources</h2>
+    <LinkList links={project.links} />
+  </section>
+)}

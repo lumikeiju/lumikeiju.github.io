@@ -1,0 +1,31 @@
+---
+import type { ProjectLink } from "../../data/project";
+import { safeLinkAttrs } from "../../lib/links";
+import ExternalLinkIndicator from "../ExternalLinkIndicator.astro";
+
+type Props = { links: ProjectLink[]; rail?: boolean };
+const { links, rail = false } = Astro.props;
+---
+
+<ul
+  class={rail ? "rail__links" : undefined}
+  aria-label={rail ? "Project links" : undefined}
+>
+  {links.map((link) => (
+    <li>
+      <a
+        class:list={{
+          rail__link: rail,
+          "rail__link--primary": rail && link.primary
+        }}
+        {...safeLinkAttrs(link.href)}
+      >
+        <span>
+          {link.label}
+          <ExternalLinkIndicator href={link.href} />
+        </span>
+        <small>{link.description}</small>
+      </a>
+    </li>
+  ))}
+</ul>
