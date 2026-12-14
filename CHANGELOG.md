@@ -4,11 +4,11 @@
 
 [Semantic Versioning](https://semver.org/) · [Conventional Commits](https://www.conventionalcommits.org/) · [Keep a Changelog](https://keepachangelog.com/).
 
-## Unreleased
+## v3.0.1 (2026-12-14)
 
-## v3.0.0 (2026-12-13)
+- Fixed formatting inconsistency
 
-### Features
+## v3.0.0 (2026-12-14)
 
 - **Released Lumikeiju.dev v3**
 - Redesigned the homepage with featured projects and seasonal day and night themes.
